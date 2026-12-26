@@ -1,0 +1,15 @@
+{
+  "node": "@legalisign/n8n-nodes-legalisign.legaliSign",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Productivity"],
+  "alias": ["e-signature", "esign", "electronic signature", "eIDAS", "contract", "PDF"],
+  "resources": {
+    "credentialDocumentation": [
+      { "url": "https://github.com/LegaliSign/n8n-nodes-legalisign#credentials" }
+    ],
+    "primaryDocumentation": [
+      { "url": "https://github.com/LegaliSign/n8n-nodes-legalisign#readme" }
+    ]
+  }
+}

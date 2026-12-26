@@ -1,0 +1,46 @@
+# Publishes the package to npm with a provenance statement, on every version
+# tag. Inert inside the monorepo: it runs in the public repository this folder
+# is exported to (GitHub only reads workflows at the root of a repository).
+#
+# Authentication: npm only accepts a Trusted Publisher on a package that already
+# exists, so the first version needs a granular access token in the NPM_TOKEN
+# secret. Then add this repository and publish.yml as a Trusted Publisher in the
+# package settings on npmjs.com, and delete the secret and the token.
+name: Publish
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      # OIDC token for the npm authentication and the provenance.
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test
+
+      - name: Use the npm token, when there is one
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # In CI, n8n-node release lints, builds and publishes with provenance.
+      - run: pnpm run release

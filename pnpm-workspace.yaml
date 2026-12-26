@@ -1,0 +1,14 @@
+# Makes this folder its own pnpm workspace inside the LegaliSign monorepo, and
+# keeps working as is once exported to its own repository.
+packages:
+  - "."
+
+# Same maturity delay as the monorepo (3 days).
+minimumReleaseAge: 4320
+
+# None of these builds is needed to compile, lint or test the nodes.
+ignoredBuiltDependencies:
+  - cpu-features
+  - eslint-plugin-n8n-nodes-base
+  - isolated-vm
+  - ssh2
