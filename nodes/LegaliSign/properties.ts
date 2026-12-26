@@ -342,24 +342,16 @@ const fields: INodeProperties[] = [
       {
         displayName: "Zone",
         name: "zone",
-        // eslint-disable-next-line n8n-nodes-base/node-param-fixed-collection-type-unsorted-items
         values: [
-          {
-            displayName: "Text",
-            name: "text",
-            type: "string",
-            required: true,
-            default: "",
-            placeholder: "Signature of the tenant",
-            description: "Must appear exactly once in the document",
-          },
           ...zoneTarget,
           {
-            displayName: "Type",
-            name: "type",
-            type: "options",
-            options: ZONE_TYPES,
-            default: "signature",
+            displayName: "Height",
+            name: "height",
+            type: "number",
+            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
+            default: 0,
+            description:
+              "Fraction of the page height. 0 uses the default size of the type.",
           },
           {
             displayName: "Horizontal Offset",
@@ -369,6 +361,22 @@ const fields: INodeProperties[] = [
             default: 0,
             description:
               "Shift from the text to the right, as a fraction of the page width",
+          },
+          {
+            displayName: "Text",
+            name: "text",
+            type: "string",
+            required: true,
+            default: "",
+            placeholder: "Signature of the tenant",
+            description: "Must appear exactly once in the document",
+          },
+          {
+            displayName: "Type",
+            name: "type",
+            type: "options",
+            options: ZONE_TYPES,
+            default: "signature",
           },
           {
             displayName: "Vertical Offset",
@@ -387,15 +395,6 @@ const fields: INodeProperties[] = [
             default: 0,
             description:
               "Fraction of the page width. 0 uses the default size of the type.",
-          },
-          {
-            displayName: "Height",
-            name: "height",
-            type: "number",
-            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
-            default: 0,
-            description:
-              "Fraction of the page height. 0 uses the default size of the type.",
           },
         ],
       },
@@ -421,43 +420,16 @@ const fields: INodeProperties[] = [
       {
         displayName: "Zone",
         name: "zone",
-        // eslint-disable-next-line n8n-nodes-base/node-param-fixed-collection-type-unsorted-items
         values: [
           ...zoneTarget,
           {
-            displayName: "Type",
-            name: "type",
-            type: "options",
-            options: [...ZONE_TYPES, ...CHOICE_ZONE_TYPES],
-            default: "signature",
-          },
-          {
-            displayName: "Page",
-            name: "page",
-            type: "number",
-            typeOptions: { minValue: 1 },
-            default: 1,
-          },
-          {
-            displayName: "Left",
-            name: "x",
-            type: "number",
-            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
-            default: 0.1,
-          },
-          {
-            displayName: "Top",
-            name: "y",
-            type: "number",
-            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
-            default: 0.8,
-          },
-          {
-            displayName: "Width",
-            name: "width",
-            type: "number",
-            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
-            default: 0.22,
+            displayName: "Choices",
+            name: "options",
+            type: "string",
+            default: "",
+            placeholder: "Yes, No",
+            description:
+              "Comma-separated choices, required for the Dropdown and Radio types",
           },
           {
             displayName: "Height",
@@ -467,13 +439,6 @@ const fields: INodeProperties[] = [
             default: 0.07,
           },
           {
-            displayName: "Required",
-            name: "required",
-            type: "boolean",
-            default: true,
-            description: "Whether the signer has to fill in the zone",
-          },
-          {
             displayName: "Label",
             name: "label",
             type: "string",
@@ -481,13 +446,46 @@ const fields: INodeProperties[] = [
             description: "Shown to the signer",
           },
           {
-            displayName: "Choices",
-            name: "options",
-            type: "string",
-            default: "",
-            placeholder: "Yes, No",
-            description:
-              "Comma-separated choices, required for the Dropdown and Radio types",
+            displayName: "Left",
+            name: "x",
+            type: "number",
+            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
+            default: 0.1,
+          },
+          {
+            displayName: "Page",
+            name: "page",
+            type: "number",
+            typeOptions: { minValue: 1 },
+            default: 1,
+          },
+          {
+            displayName: "Required",
+            name: "required",
+            type: "boolean",
+            default: true,
+            description: "Whether the signer has to fill in the zone",
+          },
+          {
+            displayName: "Top",
+            name: "y",
+            type: "number",
+            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
+            default: 0.8,
+          },
+          {
+            displayName: "Type",
+            name: "type",
+            type: "options",
+            options: [...ZONE_TYPES, ...CHOICE_ZONE_TYPES],
+            default: "signature",
+          },
+          {
+            displayName: "Width",
+            name: "width",
+            type: "number",
+            typeOptions: { minValue: 0, maxValue: 1, numberPrecision: 4 },
+            default: 0.22,
           },
         ],
       },

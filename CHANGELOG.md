@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Sort the fields of a signature zone by name, as the n8n package scanner
+  requires.
+
 ## 0.1.0
 
 First version.
