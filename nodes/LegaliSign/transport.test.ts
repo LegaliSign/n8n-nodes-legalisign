@@ -7,9 +7,12 @@ import {
   getEnvelope,
   listEnvelopes,
   multipartBody,
+  uploadPdf,
 } from "./transport";
 
-function contextWith(request: (options: Record<string, unknown>) => unknown) {
+type Send = (options: Record<string, unknown>) => unknown;
+
+function contextWith(request: Send, plainRequest: Send = () => undefined) {
   return {
     getNode: () => ({ name: "LegaliSign", type: "legaliSign", parameters: {} }),
     getCredentials: async () => ({ baseUrl: "https://example.test/" }),
@@ -17,6 +20,7 @@ function contextWith(request: (options: Record<string, unknown>) => unknown) {
       httpRequestWithAuthentication: vi.fn(async (_name: string, options) =>
         request(options),
       ),
+      httpRequest: vi.fn(async (options) => plainRequest(options)),
     },
   } as unknown as IExecuteFunctions;
 }
@@ -37,6 +41,53 @@ describe("multipartBody", () => {
     expect(file.name).toBe('bail "été"\r\nX: 1.pdf');
     expect(file.type).toBe("application/pdf");
     expect(Buffer.from(await file.arrayBuffer())).toEqual(content);
+  });
+});
+
+describe("uploadPdf", () => {
+  const created = { envelopeId: "env-1", documentId: "file-1" };
+
+  it("sends a small file in one request", async () => {
+    const urls: unknown[] = [];
+    const context = contextWith((options) => {
+      urls.push(options.url);
+      return JSON.stringify(created);
+    });
+    const file = { fileName: "a.pdf", content: Buffer.from("%PDF-") };
+    expect(await uploadPdf(context, file)).toEqual(created);
+    expect(await uploadPdf(context, file, "env-1")).toEqual(created);
+    expect(urls).toEqual([
+      "https://example.test/api/v1/envelopes",
+      "https://example.test/api/v1/envelopes/env-1/documents",
+    ]);
+  });
+
+  it("sends a file over 4 MB to the storage, without the credentials", async () => {
+    const file = { fileName: "a.pdf", content: Buffer.alloc(5 * 1024 * 1024) };
+    const calls: Record<string, unknown>[] = [];
+    const stored: Record<string, unknown>[] = [];
+    const context = contextWith(
+      (options) => {
+        calls.push(options);
+        return String(options.url).endsWith("/uploads")
+          ? { uploadId: "up-1", uploadUrl: "https://storage.test/up-1" }
+          : created;
+      },
+      (options) => stored.push(options),
+    );
+    expect(await uploadPdf(context, file, "env-1")).toEqual(created);
+    expect(calls).toMatchObject([
+      {
+        url: "https://example.test/api/v1/uploads",
+        body: { size: file.content.length, envelopeId: "env-1" },
+      },
+      {
+        url: "https://example.test/api/v1/envelopes/env-1/documents",
+        body: { uploadId: "up-1", filename: "a.pdf" },
+      },
+    ]);
+    expect(stored).toMatchObject([{ method: "PUT", url: "https://storage.test/up-1" }]);
+    expect(stored[0].body).toBe(file.content);
   });
 });
 

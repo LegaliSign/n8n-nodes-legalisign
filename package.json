@@ -1,6 +1,6 @@
 {
   "name": "@legalisign/n8n-nodes-legalisign",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community node for LegaliSign, a free electronic signature service with documents hosted in the European Union",
   "license": "MIT",
   "homepage": "https://www.legalisign.com",

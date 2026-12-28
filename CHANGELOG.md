@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- PDFs over 4 MB, up to 25 MB, no longer fail.
+
 ## 0.1.1
 
 - Sort the fields of a signature zone by name, as the n8n package scanner

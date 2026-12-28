@@ -105,15 +105,11 @@ async function withDraft(
 ): Promise<string> {
   const [first, ...others] = await readFiles(context, index);
   // The envelope only exists after the first upload: nothing to clean up before.
-  const { envelopeId, documentId } = await uploadPdf(context, "/envelopes", first);
+  const { envelopeId, documentId } = await uploadPdf(context, first);
   try {
     const documentIds = [documentId];
     for (const file of others) {
-      const added = await uploadPdf(
-        context,
-        `${envelopePath(envelopeId)}/documents`,
-        file,
-      );
+      const added = await uploadPdf(context, file, envelopeId);
       documentIds.push(added.documentId);
     }
     await next(envelopeId, documentIds);
@@ -288,7 +284,7 @@ const document: Record<string, Operation> = {
     const added: INodeExecutionData[] = [];
     for (const file of await readFiles(context, index)) {
       added.push({
-        json: await uploadPdf(context, `${envelopePath(id)}/documents`, file),
+        json: await uploadPdf(context, file, id),
       });
     }
     return added;

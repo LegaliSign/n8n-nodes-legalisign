@@ -152,11 +152,43 @@ export function multipartBody(
   };
 }
 
+// The API cannot receive a request over 4.5 MB: a bigger file goes straight to
+// the storage, at an address the API gives.
+const MAX_REQUEST_FILE_BYTES = 4 * 1024 * 1024;
+
+/** Creates an envelope from a PDF, or adds the PDF to an existing one. */
 export async function uploadPdf(
   context: Context,
-  path: string,
   file: PdfFile,
+  envelopeId?: string,
 ): Promise<{ envelopeId: string; documentId: string }> {
+  const path = envelopeId ? `${envelopePath(envelopeId)}/documents` : "/envelopes";
+  if (file.content.length > MAX_REQUEST_FILE_BYTES) {
+    const { uploadId, uploadUrl } = await apiRequest<{
+      uploadId: string;
+      uploadUrl: string | null;
+    }>(context, "POST", "/uploads", {
+      body: { size: file.content.length, ...(envelopeId ? { envelopeId } : {}) },
+    });
+    // Null on a server that takes any size in one request.
+    if (uploadUrl) {
+      try {
+        // Another host: without the credentials.
+        await context.helpers.httpRequest({
+          method: "PUT",
+          url: uploadUrl,
+          headers: { "Content-Type": "application/pdf" },
+          body: file.content,
+        });
+      } catch (error) {
+        throw toNodeError(context, error);
+      }
+      return await apiRequest(context, "POST", path, {
+        body: { uploadId, filename: file.fileName },
+      });
+    }
+  }
+
   // Long enough never to collide with the bytes of the PDF.
   const random = () => Math.random().toString(36).slice(2);
   const { body, contentType } = multipartBody(
